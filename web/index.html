@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="هدوء: القرآن الكريم مع التفسير الميسر والتلاوة، الاستماع للمصحف كاملًا بأصوات المشايخ، الإذاعات القرآنية، مواقيت الصلاة والأذان، الأذكار والقبلة. يعمل بدون إنترنت." />
+  <meta name="theme-color" content="#3a1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="هدوء" />
+  <meta name="og:title" content="هدوء: القرآن والأذكار ومواقيت الصلاة" />
+  <meta name="og:description" content="القرآن الكريم مع التفسير الميسر، الاستماع بأصوات المشايخ، مواقيت الصلاة، الأذكار وأسماء الله الحسنى." />
+  <meta name="og:type" content="website" />
+  <meta name="og:image" content="/icons/icon-512.png" />
+  <title>هدوء: القرآن والأذكار ومواقيت الصلاة</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
+  <link rel="stylesheet" href="/css/fonts.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/v2.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطي إلى المحتوى</a>
+
+  <!-- شاشة البداية -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-halo"></div>
+    <svg class="splash-arch" viewBox="0 0 200 240" fill="none" aria-hidden="true">
+      <path d="M20 236V120a80 80 0 0 1 160 0v116" stroke="url(#sg)" stroke-width="1.4" />
+      <path d="M34 236V120a66 66 0 0 1 132 0v116" stroke="url(#sg)" stroke-width="0.8" opacity="0.6" />
+      <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="240" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#f3c969" stop-opacity="0.2" /><stop offset="0.5" stop-color="#f3c969" /><stop offset="1" stop-color="#f3c969" stop-opacity="0.1" />
+      </linearGradient></defs>
+    </svg>
+    <div class="splash-name">هدوء</div>
+    <div class="splash-rule"><span></span>۞<span></span></div>
+    <p class="splash-bis quran-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+  </div>
+
+  <header class="topbar">
+    <a href="#home" class="brand" aria-label="هدوء، الرئيسية"><span class="brand-star" aria-hidden="true">۞</span><span>هدوء</span></a>
+    <nav class="top-nav" aria-label="التنقل الرئيسي">
+      <a href="#home" data-page="home">الرئيسية</a>
+      <a href="#quran" data-page="quran">القرآن</a>
+      <a href="#listen" data-page="listen">الاستماع</a>
+      <a href="#prayer" data-page="prayer">المواقيت</a>
+      <a href="#adhkar" data-page="adhkar">الأذكار</a>
+      <a href="#qibla" data-page="qibla">القبلة</a>
+      <a href="#favorites" data-page="favorites">المفضلة</a>
+      <a href="#about" data-page="about">عن هدوء</a>
+    </nav>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي والنهاري" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- الرئيسية -->
+    <section id="page-home" class="page" aria-labelledby="homeTitle">
+      <div class="hero hero-v2">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <svg class="hero-arch" viewBox="0 0 320 420" fill="none" aria-hidden="true">
+          <path d="M20 420V170a140 140 0 0 1 280 0v250" stroke="url(#hg)" stroke-width="1.2" />
+          <path d="M44 420V170a116 116 0 0 1 232 0v250" stroke="url(#hg)" stroke-width="0.7" opacity="0.55" />
+          <path d="M8 420V170a152 152 0 0 1 304 0v250" stroke="url(#hg)" stroke-width="0.5" opacity="0.3" />
+          <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#f3c969" stop-opacity="0.05" /><stop offset="0.45" stop-color="#f3c969" stop-opacity="0.85" /><stop offset="1" stop-color="#f3c969" stop-opacity="0.05" />
+          </linearGradient></defs>
+        </svg>
+        <span class="hero-star s1" aria-hidden="true">✦</span>
+        <span class="hero-star s2" aria-hidden="true">✧</span>
+        <span class="hero-star s3" aria-hidden="true">✦</span>
+
+        <div class="hero-inner">
+          <p class="hero-bis quran-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+          <h1 id="homeTitle" class="hero-title">هدوء</h1>
+          <p class="hero-tag">القرآن الكريم · الأذكار · مواقيت الصلاة</p>
+          <a href="#prayer" id="heroNext" class="next-pill">الصلاة القادمة...</a>
+          <p id="greeting" class="greeting"></p>
+          <p class="dates"><span id="hijriDate"></span><span class="dot" aria-hidden="true">✦</span><span id="gregDate"></span></p>
+          <div class="hero-cta">
+            <a class="btn-hero" href="#quran">اقرأ القرآن</a>
+            <a class="btn-hero ghost" href="#listen">استمع الآن</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div id="continueCard" class="continue hidden"></div>
+
+        <!-- ورد اليوم -->
+        <section class="wird" id="wirdCard" aria-labelledby="wirdTitle">
+          <div class="wird-head">
+            <div>
+              <h2 id="wirdTitle" class="wird-title">ورد اليوم</h2>
+              <p id="wirdSub" class="wird-sub"></p>
+            </div>
+            <div class="wird-badge"><span id="wirdStreakNum">٠</span><small id="wirdBadgeLabel">يوم متتابع</small></div>
+          </div>
+          <div id="wirdPages" class="wird-pages" aria-live="polite"></div>
+          <p id="wirdRef" class="wird-ref"></p>
+          <div class="wird-actions">
+            <button id="wirdDone" class="btn" type="button">تم الورد ✓</button>
+            <button id="wirdStart" class="btn-outline" type="button">ابدأ الورد</button>
+            <button id="wirdResume" class="btn-outline" type="button">كمّل من مكانك</button>
+            <button id="wirdShare" class="btn-outline wide" type="button">صورة</button>
+          </div>
+          <div class="wird-setup">
+            <div class="seg wird-seg" role="group" aria-label="مقدار الورد اليومي">
+              <button type="button" data-wird-unit="1" aria-pressed="false">صفحة</button>
+              <button type="button" data-wird-unit="2" aria-pressed="true">صفحتان</button>
+              <button type="button" data-wird-unit="5" aria-pressed="false">٥ صفحات</button>
+            </div>
+            <label class="wird-khatma" for="wirdUnitCustom">
+              <span>أو اكتب عدد الصفحات</span>
+              <input id="wirdUnitCustom" class="input small" type="number" inputmode="numeric" min="1" max="20" step="1" value="2" aria-label="عدد صفحات الورد اليومي" />
+            </label>
+            <label class="wird-khatma" for="wirdMonths">
+              <span>خطة ختمة</span>
+              <select id="wirdMonths" class="input small">
+                <option value="0">بدون</option>
+                <option value="1">شهر</option>
+                <option value="2">شهرين</option>
+                <option value="3">٣ شهور</option>
+                <option value="6">٦ شهور</option>
+                <option value="12">سنة</option>
+              </select>
+            </label>
+          </div>
+          <p id="wirdProgress" class="hint"></p>
+        </section>
+
+        <h2 class="section-title">أقسام هدوء</h2>
+        <div class="qa-grid">
+          <a class="qa" href="#quran">
+            <span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h6"/></svg></span>
+            <strong>القرآن</strong><span>مصحف وتفسير وبحث</span>
+          </a>
+          <a class="qa" href="#listen">
+            <span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+            <strong>الاستماع</strong><span>كل المصحف بأصوات المشايخ</span>
+          </a>
+          <a class="qa" href="#prayer">
+            <span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg></span>
+            <strong>المواقيت</strong><span>والأذان حسب موقعك</span>
+          </a>
+          <a class="qa" href="#qibla">
+            <span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 8l3 7-3-2-3 2z" fill="currentColor" stroke="none"/></svg></span>
+            <strong>القبلة</strong><span>اتجاه الكعبة</span>
+          </a>
+          <a class="qa" href="#adhkar">
+            <span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+            <strong>الأذكار</strong><span>صباح ومساء ومسبحة</span>
+          </a>
+          <a class="qa" href="#names">
+            <span class="qa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg></span>
+            <strong>الأسماء الحسنى</strong><span>٩٩ اسمًا ومعانيها</span>
+          </a>
+        </div>
+
+        <div class="daily">
+          <article class="daily-card light">
+            <h2>آية اليوم</h2>
+            <p id="verseText" class="quran-text daily-text"></p>
+            <div class="daily-foot"><span id="verseRef"></span><button class="link-btn" type="button" data-copy="verse">نسخ</button></div>
+          </article>
+          <article class="daily-card light">
+            <h2>حديث اليوم</h2>
+            <p id="hadithText" class="quran-text daily-text"></p>
+            <div class="daily-foot"><span id="hadithRef"></span><button class="link-btn" type="button" data-copy="hadith">نسخ</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- القرآن -->
+    <section id="page-quran" class="page" aria-labelledby="quranTitle">
+      <div class="container">
+        <h1 id="quranTitle" class="page-title">القرآن الكريم</h1>
+        <div id="lastReadBar" class="continue hidden"></div>
+        <div class="quick" id="quickSurahs">
+          <span class="quick-label">وصول سريع</span>
+          <button type="button" data-num="1">الفاتحة</button>
+          <button type="button" data-num="18">الكهف</button>
+          <button type="button" data-num="36">يس</button>
+          <button type="button" data-num="55">الرحمن</button>
+          <button type="button" data-num="56">الواقعة</button>
+          <button type="button" data-num="67">الملك</button>
+          <button type="button" data-num="2">البقرة</button>
+        </div>
+        <div class="search-row">
+          <label class="sr-only" for="quranSearch">ابحث عن سورة أو آية</label>
+          <input id="quranSearch" class="input" type="search" placeholder="ابحث باسم السورة، أو اكتب كلمات من الآية…" autocomplete="off" />
+        </div>
+        <div class="chips" role="group" aria-label="تصفية السور">
+          <button class="chip active" type="button" data-filter="all" aria-pressed="true">الكل</button>
+          <button class="chip" type="button" data-filter="مكية" aria-pressed="false">مكية</button>
+          <button class="chip" type="button" data-filter="مدنية" aria-pressed="false">مدنية</button>
+        </div>
+        <div id="quranStatus" class="status" role="status"></div>
+        <div id="ayahResults" class="results hidden" aria-live="polite"></div>
+        <div id="surahGrid" class="surah-grid"></div>
+      </div>
+    </section>
+
+    <!-- الاستماع -->
+    <section id="page-listen" class="page" aria-labelledby="listenTitle">
+      <div class="listen-hero">
+        <div class="listen-hero-glow" aria-hidden="true"></div>
+        <h1 id="listenTitle" class="listen-title">استمع للقرآن</h1>
+        <p class="listen-sub">المصحف كاملًا · <span id="listenCount">٢٨</span> قارئًا · وإذاعات قرآنية مباشرة</p>
+        <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="container">
+        <div class="seg big" role="tablist" aria-label="نوع الاستماع">
+          <button type="button" role="tab" data-listen-tab="surah" aria-pressed="true" aria-selected="true">السور</button>
+          <button type="button" role="tab" data-listen-tab="radio" aria-pressed="false" aria-selected="false">إذاعات مباشرة</button>
+          <button type="button" role="tab" data-listen-tab="downloads" aria-pressed="false" aria-selected="false">التحميلات</button>
+        </div>
+
+        <div class="panel listen-panel" id="reciterPanel">
+          <div class="field">
+            <label for="reciterPick">القارئ</label>
+            <select id="reciterPick" class="input"></select>
+          </div>
+          <p id="reciterMeta" class="hint"></p>
+          <div class="listen-tools">
+            <button id="listenPlayAll" class="btn" type="button">تشغيل المصحف من البداية</button>
+            <label class="sr-only" for="listenSearch">ابحث عن سورة</label>
+            <input id="listenSearch" class="input" type="search" placeholder="ابحث عن سورة…" autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="listenList" class="listen-list" aria-live="polite"></div>
+        <div id="radioList" class="listen-list hidden" aria-live="polite"></div>
+
+        <div id="downloadsPanel" class="panel listen-panel hidden" aria-labelledby="dlTitle">
+          <div class="dl-head">
+            <div>
+              <h2 id="dlTitle" class="section-title inline">السور المحمّلة</h2>
+              <p id="dlSummary" class="hint"></p>
+            </div>
+            <button id="dlClear" class="btn-outline dl-clear hidden" type="button">مسح الكل</button>
+          </div>
+          <div id="dlList" class="dl-list"></div>
+          <p class="hint tiny">السورة المحمّلة بتتذاع من النسخة المحفوظة على جهازك، وبتشتغل من غير إنترنت. التحميل بيكون لكل قارئ لوحده.</p>
+        </div>
+
+        <p id="listenStatus" class="status" role="status"></p>
+      </div>
+    </section>
+
+    <!-- المواقيت -->
+    <section id="page-prayer" class="page" aria-labelledby="prayerTitle">
+      <div class="container narrow">
+        <h1 id="prayerTitle" class="page-title">مواقيت الصلاة</h1>
+        <div class="panel">
+          <div class="field">
+            <label for="citySelect">المدينة</label>
+            <select id="citySelect" class="input"></select>
+          </div>
+          <div class="field">
+            <label for="methodSelect">طريقة الحساب</label>
+            <select id="methodSelect" class="input"></select>
+          </div>
+          <button id="geoBtn" class="btn" type="button">استخدم موقعي الحالي</button>
+          <p class="hint">لا يُطلب إذن الموقع إلا عند الضغط على هذا الزر، ويُحفظ على جهازك فقط.</p>
+        </div>
+        <div id="prayerNext" class="next-big" aria-live="polite"></div>
+        <div id="prayerStatus" class="status" role="status"></div>
+        <div id="prayerGrid" class="prayer-grid"></div>
+        <p id="prayerMeta" class="hint center"></p>
+        <a class="qa-inline" href="#qibla">اتجاه القبلة <span aria-hidden="true">←</span></a>
+
+        <section class="panel adhan-box" id="adhanBox" aria-labelledby="adhanTitle">
+          <h2 id="adhanTitle" class="section-title inline">إشعار الأذان</h2>
+          <p class="hint" id="adhanNote">فعّل الإشعارات ليصلك تنبيه بوقت كل صلاة على موبايلك.</p>
+          <button id="adhanEnable" class="btn" type="button">تشغيل إشعارات الأذان</button>
+          <div id="adhanOpts" class="hidden">
+            <p class="field-label">الصلوات التي تريد التنبيه بها</p>
+            <div class="chips" id="adhanChips"></div>
+            <label class="switch-row" for="adhanSound">
+              <input type="checkbox" id="adhanSound" />
+              <span>صوت الأذان مع الإشعار</span>
+            </label>
+            <div class="wird-remind">
+              <label class="switch-row" for="wirdRemind">
+                <input type="checkbox" id="wirdRemind" />
+                <span>تذكير بورد اليوم</span>
+              </label>
+              <label class="sr-only" for="wirdTime">وقت تذكير الورد</label>
+              <input id="wirdTime" class="input small" type="time" />
+            </div>
+            <div class="wird-remind">
+              <label class="switch-row" for="athkarRemind">
+                <input type="checkbox" id="athkarRemind" />
+                <span>تذكير بأذكار الصباح والمساء</span>
+              </label>
+              <label class="sr-only" for="athkarMorning">وقت أذكار الصباح</label>
+              <input id="athkarMorning" class="input small" type="time" />
+              <label class="sr-only" for="athkarEvening">وقت أذكار المساء</label>
+              <input id="athkarEvening" class="input small" type="time" />
+            </div>
+            <div class="adhan-actions">
+              <button id="adhanTest" class="btn-outline" type="button">تجربة الإشعار</button>
+              <button id="adhanOff" class="btn-outline" type="button">إيقاف</button>
+            </div>
+          </div>
+          <p class="hint tiny" id="adhanLimit"></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- القبلة -->
+    <section id="page-qibla" class="page" aria-labelledby="qiblaTitle">
+      <div class="container narrow">
+        <h1 id="qiblaTitle" class="page-title">اتجاه القبلة</h1>
+        <div class="qibla-card">
+          <div class="compass" id="compass">
+            <div class="compass-rose" id="compassRose"></div>
+            <div class="compass-needle" id="compassNeedle" aria-hidden="true">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M50 4 L60 50 L50 62 L40 50 Z" fill="#d9a93a" />
+                <path d="M50 70 L42 50 L50 62 L58 50 Z" fill="rgba(217,169,58,0.22)" />
+                <circle cx="50" cy="50" r="3.6" fill="#3a1020" />
+              </svg>
+            </div>
+            <div class="compass-kaaba" id="compassKaaba" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="5.5" y="6.5" width="13" height="12" rx="1.2" fill="#3a1020" /><rect x="5.5" y="10" width="13" height="2.2" fill="#d9a93a" /><rect x="9.5" y="14" width="5" height="4.5" rx="0.6" fill="#d9a93a" opacity="0.55" /></svg>
+            </div>
+          </div>
+          <p id="qiblaDeg" class="qibla-deg"></p>
+          <p id="qiblaInfo" class="qibla-info"></p>
+          <p id="qiblaWarn" class="hint tiny hidden"></p>
+          <button id="qiblaEnable" class="btn" type="button">تشغيل البوصلة</button>
+          <p class="hint tiny">البوصلة تحتاج موبايل به حسّاس اتجاه. حرّك الجهاز على شكل رقم ٨ لمعايرته، وابعد عن المعادن. النتيجة تقريبية وتكفي لمعرفة الاتجاه، وللدقة التامة اعتمد على مسجد أو محراب قريب.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- الأذكار -->
+    <section id="page-adhkar" class="page" aria-labelledby="adhkarTitle">
+      <div class="container narrow">
+        <h1 id="adhkarTitle" class="page-title">الأذكار</h1>
+        <div class="chips chips-scroll" role="tablist" aria-label="نوع الأذكار">
+          <button class="chip active" type="button" role="tab" data-adhkar="morning" aria-selected="true">أذكار الصباح</button>
+          <button class="chip" type="button" role="tab" data-adhkar="evening" aria-selected="false">أذكار المساء</button>
+          <button class="chip" type="button" role="tab" data-adhkar="sleep" aria-selected="false">أذكار النوم</button>
+          <button class="chip" type="button" role="tab" data-adhkar="waking" aria-selected="false">أذكار الاستيقاظ</button>
+          <button class="chip" type="button" role="tab" data-adhkar="mosque" aria-selected="false">أذكار المسجد</button>
+          <button class="chip" type="button" role="tab" data-adhkar="prayer" aria-selected="false">أذكار بعد الصلاة</button>
+          <button class="chip" type="button" role="tab" data-adhkar="wudu" aria-selected="false">أذكار الوضوء</button>
+          <button class="chip" type="button" role="tab" data-adhkar="travel" aria-selected="false">أذكار السفر</button>
+          <button class="chip" type="button" role="tab" data-adhkar="ruqyah" aria-selected="false">الرقية الشرعية</button>
+          <button class="chip" type="button" role="tab" data-adhkar="hamm" aria-selected="false">الهم والحزن</button>
+          <button class="chip" type="button" role="tab" data-adhkar="istikhara" aria-selected="false">الاستخارة</button>
+          <button class="chip" type="button" role="tab" data-adhkar="study" aria-selected="false">المذاكرة والامتحان</button>
+          <button class="chip" type="button" role="tab" data-adhkar="istighfar" aria-selected="false">الاستغفار</button>
+          <button class="chip" type="button" role="tab" data-adhkar="rizq" aria-selected="false">الرزق والتوفيق</button>
+          <button class="chip" type="button" role="tab" data-adhkar="shifa" aria-selected="false">الشفاء</button>
+          <button class="chip" type="button" role="tab" data-adhkar="parents" aria-selected="false">الوالدين</button>
+          <button class="chip" type="button" role="tab" data-adhkar="jawami" aria-selected="false">جوامع الدعاء</button>
+          <button class="chip" type="button" role="tab" data-adhkar="place" aria-selected="false">دخول أي مكان</button>
+        </div>
+        <div class="row-between">
+          <span id="adhkarProgress" class="hint"></span>
+          <button id="adhkarReset" class="link-btn" type="button">إعادة العدّ</button>
+        </div>
+        <div id="adhkarList" class="adhkar-list"></div>
+        <p class="adhkar-src">النصوص من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني.</p>
+
+        <h2 class="section-title">المسبحة</h2>
+        <p class="hint">كل ذكر وله عدّاده لوحده، والعدد المستحب مكتوب جنبه.</p>
+        <div id="tasbihList" class="tasbih-list"></div>
+        <button id="tasbihResetAll" class="btn-outline wide" type="button">تصفير كل العدادات</button>
+
+        <a class="qa-inline" href="#names">أسماء الله الحسنى بشرح مختصر <span aria-hidden="true">←</span></a>
+      </div>
+    </section>
+
+    <!-- الأسماء الحسنى -->
+    <section id="page-names" class="page" aria-labelledby="namesTitle">
+      <div class="container">
+        <h1 id="namesTitle" class="page-title">أسماء الله الحسنى</h1>
+        <div class="search-row">
+          <label class="sr-only" for="namesSearch">ابحث في الأسماء</label>
+          <input id="namesSearch" class="input" type="search" placeholder="ابحث في الأسماء ومعانيها…" autocomplete="off" />
+        </div>
+        <div id="namesGrid" class="names-grid"></div>
+      </div>
+    </section>
+
+    <!-- المفضلة -->
+    <section id="page-favorites" class="page" aria-labelledby="favTitle">
+      <div class="container">
+        <h1 id="favTitle" class="page-title">المفضلة</h1>
+        <div id="favContent"></div>
+      </div>
+    </section>
+
+    <!-- عن هدوء -->
+    <section id="page-about" class="page" aria-labelledby="aboutTitle">
+      <div class="container narrow prose">
+        <h1 id="aboutTitle" class="page-title">عن هدوء</h1>
+        <p>هدوء تطبيق مجاني بدون إعلانات ولا حسابات، يجمع القرآن الكريم مع التفسير، الاستماع للمصحف كاملًا، مواقيت الصلاة والأذان، الأذكار والقبلة وأسماء الله الحسنى.</p>
+
+        <h2>الخصوصية</h2>
+        <p>لا نجمع أي بيانات عنك. اقرأ <a href="/privacy.html">سياسة الخصوصية</a>.</p>
+
+        <h2>تواصل معنا</h2>
+        <p>للملاحظات والتصحيحات: <a data-mail href="#"></a></p>
+        <p class="hint">الإصدار <span id="appVersion"></span></p>
+
+        <div class="dev-credit">
+          <p dir="ltr">Mahmoud Ashour · Independent developer. Built Hudoo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- المزيد (للموبايل) -->
+    <section id="page-more" class="page" aria-labelledby="moreTitle">
+      <div class="container narrow">
+        <h1 id="moreTitle" class="page-title">المزيد</h1>
+        <div class="tiles single">
+          <a class="tile" href="#adhkar"><strong>الأذكار والمسبحة</strong></a>
+          <a class="tile" href="#qibla"><strong>اتجاه القبلة</strong></a>
+          <a class="tile" href="#names"><strong>أسماء الله الحسنى</strong></a>
+          <a class="tile" href="#favorites"><strong>المفضلة</strong></a>
+          <a class="tile" href="#about"><strong>عن هدوء</strong></a>
+          <a class="tile" href="/privacy.html"><strong>سياسة الخصوصية</strong></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>هدوء · القرآن والأذكار ومواقيت الصلاة · <a href="#about">عن هدوء</a> · <a href="/privacy.html">الخصوصية</a></p>
+  </footer>
+
+  <nav class="tabbar" aria-label="التنقل السفلي">
+    <a href="#home" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>الرئيسية</span></a>
+    <a href="#quran" data-page="quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h6"/></svg><span>القرآن</span></a>
+    <a href="#listen" data-page="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span>الاستماع</span></a>
+    <a href="#prayer" data-page="prayer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg><span>المواقيت</span></a>
+    <a href="#more" data-page="more"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>المزيد</span></a>
+  </nav>
+
+  <!-- مشغل الاستماع -->
+  <div id="playerBar" class="player-bar hidden" role="region" aria-label="مشغل التلاوة">
+    <button id="pbClose" class="pb-close" type="button" aria-label="إغلاق المشغل">✕</button>
+    <div class="pb-main">
+      <span class="pb-cover" id="pbCover" aria-hidden="true">۞</span>
+      <div class="pb-text">
+        <strong id="pbTitle">—</strong>
+        <small id="pbSub">—</small>
+      </div>
+      <button id="pbToggle" class="pb-btn play" type="button" aria-label="تشغيل">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button id="pbNext" class="pb-btn" type="button" aria-label="التالي">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5l9 7-9 7zM17 5h2v14h-2z"/></svg>
+      </button>
+    </div>
+    <div class="pb-progress">
+      <input id="pbSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="موضع التشغيل" />
+      <span id="pbTime" class="pb-time">٠:٠٠</span>
+    </div>
+  </div>
+
+  <!-- قراءة ورد اليوم (صفحات الورد بس) -->
+  <div id="wirdReader" class="reader wird-reader hidden" role="dialog" aria-modal="true" aria-labelledby="wirdReaderTitle">
+    <div class="reader-head">
+      <button id="wirdReaderClose" class="icon-btn" type="button" aria-label="إغلاق ورد اليوم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="reader-titles">
+        <h2 id="wirdReaderTitle">ورد اليوم</h2>
+        <p id="wirdReaderMeta"></p>
+      </div>
+      <div class="wr-fonts">
+        <button id="wirdReaderMinus" class="icon-btn" type="button" aria-label="تصغير الخط">أ−</button>
+        <button id="wirdReaderPlus" class="icon-btn" type="button" aria-label="تكبير الخط">أ+</button>
+      </div>
+    </div>
+    <div id="wirdReaderBody" class="reader-body" tabindex="0"></div>
+    <div class="wird-reader-foot">
+      <button id="wirdReaderDone" class="btn" type="button">تم الورد ✓</button>
+      <button id="wirdReaderFull" class="btn-outline" type="button">المصحف كامل</button>
+    </div>
+  </div>
+
+  <!-- قارئ السورة -->
+  <div id="reader" class="reader hidden" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-head">
+      <button id="readerClose" class="icon-btn" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="reader-titles">
+        <h2 id="readerTitle"></h2>
+        <p id="readerMeta"></p>
+      </div>
+      <button id="readerFav" class="icon-btn" type="button" aria-label="إضافة السورة للمفضلة" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/></svg>
+      </button>
+    </div>
+    <div class="reader-tools">
+      <div class="seg" role="group" aria-label="طريقة العرض">
+        <button type="button" data-view="mushaf" aria-pressed="true">المصحف</button>
+        <button type="button" data-view="tafsir" aria-pressed="false">التفسير</button>
+      </div>
+      <div class="seg" role="group" aria-label="حجم الخط">
+        <button id="fontMinus" type="button" aria-label="تصغير الخط">أ−</button>
+        <button id="fontPlus" type="button" aria-label="تكبير الخط">أ+</button>
+      </div>
+      <label class="sr-only" for="reciterSelect">القارئ</label>
+      <select id="reciterSelect" class="input small"></select>
+      <label class="sr-only" for="rdSpeed">سرعة التلاوة</label>
+      <select id="rdSpeed" class="input small" aria-label="سرعة التلاوة">
+        <option value="0.75">×٠٫٧٥</option>
+        <option value="1" selected>×١</option>
+        <option value="1.25">×١٫٢٥</option>
+        <option value="1.5">×١٫٥</option>
+      </select>
+      <button id="rdPlayAll" class="btn-mini" type="button">▶ السورة</button>
+      <button id="rdToListen" class="btn-mini" type="button">استماع كامل</button>
+    </div>
+    <div id="readerBody" class="reader-body" tabindex="0"></div>
+    <div id="ayahBar" class="ayah-bar hidden" role="toolbar" aria-label="خيارات الآية">
+      <span id="ayahBarLabel" class="ayah-bar-label"></span>
+      <button id="abPlay" type="button">استماع</button>
+      <button id="abRepeat" type="button" aria-pressed="false">تكرار</button>
+      <button id="abShare" type="button">صورة</button>
+      <button id="abCopy" type="button">نسخ</button>
+      <button id="abMark" type="button">علّم هنا</button>
+      <button id="abFav" type="button" aria-pressed="false">مفضلة</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/mail.js"></script>
+  <script src="/js/version.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "appId": "app.hudoo.quran",
+  "appName": "هدوء",
+  "webDir": "www",
+  "android": {
+    "resolveServiceWorkerRequests": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_hudoo",
+      "iconColor": "#3a1020",
+      "sound": "adhan"
+    }
+  }
+}

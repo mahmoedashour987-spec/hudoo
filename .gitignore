@@ -1,0 +1,20 @@
+# Android build output
+android-app/android/.gradle/
+android-app/android/build/
+android-app/android/app/build/
+android-app/android/local.properties
+android-app/android/app/src/main/assets/public/
+android-app/www/
+android-app/node_modules/
+
+# Signing material never goes in the repo
+*.jks
+*.keystore
+*.p12
+password.txt
+*.apk
+*.aab
+
+# OS noise
+.DS_Store
+Thumbs.db

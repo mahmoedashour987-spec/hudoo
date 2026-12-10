@@ -1,0 +1,514 @@
+// تطبيق أندرويد: جدولة الأذان على الجهاز نفسه — يشتغل والتطبيق مقفول وبدون إنترنت
+// الملف ده بيتحمّل في تطبيق أندرويد بس؛ على الموقع بيتوقف فورًا ومش بيعمل حاجة.
+import { state } from "./store.js";
+import { load, save, toast, toArabicDigits } from "./util.js";
+import { PRAYERS, fmt12, cachedMonthDays, getCoords } from "./prayer.js";
+import { CITIES } from "../data/cities.js";
+
+const Cap = window.Capacitor;
+const isNative = !!(Cap && typeof Cap.isNativePlatform === "function" && Cap.isNativePlatform());
+if (isNative) {
+  window.__HUDOO_NATIVE_SCHEDULER = true;
+  installBridge();
+  installExtraBridges();
+  window.dispatchEvent(new Event("rawda:nativebridge"));
+  boot();
+}
+
+const KEY = "rawda-adhan";
+const CHANNEL = "adhan-v2";   // قناة جديدة: أندرويد مابيسمحش بتغيير صوت قناة موجودة
+const CHANNEL_OLD = "adhan-v1";
+const ID_BASE = 700000;      // الأذان: 700000 + اليوم*10 + ترتيب الصلاة
+const ID_EXTRA = 710000;     // أذكار الصباح / المساء / تذكير الورد
+const DAYS_AHEAD = 14;
+const SCHED_KEY = "rawda-android-schedule";
+
+const LN = () => (Cap.Plugins ? Cap.Plugins.LocalNotifications : null);
+const HN = () => (Cap.Plugins ? Cap.Plugins.HudooNative : null);
+
+function cfg() {
+  const c = load(KEY, {}) || {};
+  return {
+    enabled: !!c.enabled,
+    prayers: Object.assign({ Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }, c.prayers || {}),
+    sound: c.sound !== false,
+    wird: !!c.wird,
+    wirdTime: c.wirdTime || "07:30",
+    athkar: !!c.athkar,
+    athkarMorning: c.athkarMorning || "06:30",
+    athkarEvening: c.athkarEvening || "18:00"
+  };
+}
+
+function saveCfg(patch) {
+  const c = Object.assign({}, load(KEY, {}) || {}, patch);
+  save(KEY, c);
+}
+
+/* ---------- حساب الوقت في منطقة المدينة ---------- */
+function partsIn(tz, ts) {
+  const f = new Intl.DateTimeFormat("en-GB", {
+    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+  });
+  const o = {};
+  for (const p of f.formatToParts(new Date(ts === undefined ? Date.now() : ts))) if (p.type !== "literal") o[p.type] = p.value;
+  return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second };
+}
+
+function offsetMs(tz, ts) {
+  const p = partsIn(tz, ts);
+  return Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s) - (Math.floor(ts / 1000) * 1000);
+}
+
+// الوقت المحلي في المدينة => لحظة UTC
+function wallToTs(tz, y, m, d, hh, mm) {
+  const guess = Date.UTC(y, m - 1, d, hh, mm, 0);
+  let ts = guess - offsetMs(tz, guess);
+  ts = guess - offsetMs(tz, ts);
+  return ts;
+}
+
+const tzOf = () => {
+  const base = partsIn(Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo");
+  for (const md of [cachedMonthDays(base.y, base.m)]) if (md && md.tz) return md.tz;
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
+};
+
+function placeLabel() {
+  if (state.loc.type === "geo") return "موقعك الحالي";
+  const id = (state.loc && state.loc.id) || "";
+  const city = CITIES.find((c) => c.id === id);
+  return city ? city.name : (id || "موقعك");
+}
+
+/* ---------- الجدولة ---------- */
+async function cancelMine() {
+  const L = LN();
+  if (!L) return;
+  try {
+    const p = await L.getPending();
+    const mine = (p.notifications || []).filter((n) => n.id >= ID_BASE && n.id < ID_BASE + 100000);
+    if (mine.length) await L.cancel({ notifications: mine.map((n) => ({ id: n.id })) });
+  } catch { /* مفيش جدولة قديمة */ }
+}
+
+function dailyId(offset, idx) {
+  return ID_BASE + offset * 10 + idx;
+}
+
+async function scheduleAll() {
+  const L = LN();
+  if (!L) return { count: 0 };
+  await cancelMine();
+  const c = cfg();
+  if (!c.enabled) { save(SCHED_KEY, { at: Date.now(), count: 0, until: null }); renderCard(); return { count: 0 }; }
+
+  const tz = tzOf();
+  const now = Date.now();
+  const base = partsIn(tz, now);
+  const startUtc = Date.UTC(base.y, base.m - 1, base.d);
+  const place = placeLabel();
+  const items = [];
+  let until = null;
+
+  for (let off = 0; off < DAYS_AHEAD; off++) {
+    const dt = new Date(startUtc + off * 86400000);
+    const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
+    const md = cachedMonthDays(y, m);
+    const key = `${String(d).padStart(2, "0")}-${String(m).padStart(2, "0")}-${y}`;
+    const day = md && md.days ? md.days[key] : null;
+    if (!day) continue;
+    PRAYERS.forEach((p, idx) => {
+      if (p.info || !c.prayers[p.key]) return;
+      const hhmm = day[p.key];
+      if (!hhmm) return;
+      const [h, mi] = hhmm.split(":").map(Number);
+      const ts = wallToTs(tz, y, m, d, h, mi);
+      if (ts <= now + 30000) return;
+      items.push({
+        id: dailyId(off, idx),
+        title: `حان الآن وقت صلاة ${p.name}`,
+        body: `${fmt12(hhmm)} · ${place}`,
+        schedule: { at: new Date(ts), allowWhileIdle: true },
+        channelId: CHANNEL,
+        sound: c.sound ? "adhan.mp3" : undefined,
+        smallIcon: "ic_stat_hudoo",
+        largeBody: `${p.name} · ${fmt12(hhmm)} · ${place}`,
+        summaryText: "هدوء",
+        extra: { route: "#prayer" }
+      });
+      if (!until || ts > until) until = ts;
+    });
+  }
+
+  // تذكير أذكار الصباح والمساء وتذكير الورد: تكرار يومي
+  const daily = (id, title, body, hhmm, route) => {
+    const [h, mi] = String(hhmm || "").split(":").map(Number);
+    if (!Number.isFinite(h) || !Number.isFinite(mi)) return;
+    items.push({
+      id,
+      title,
+      body,
+      schedule: { on: { hour: h, minute: mi }, repeats: true, allowWhileIdle: true },
+      channelId: CHANNEL,
+      sound: c.sound ? "adhan.mp3" : undefined,
+      smallIcon: "ic_stat_hudoo",
+      extra: { route }
+    });
+  };
+  if (c.athkar) {
+    daily(ID_EXTRA, "أذكار الصباح", "ابدأ أذكار الصباح من هدوء.", c.athkarMorning, "#adhkar");
+    daily(ID_EXTRA + 1, "أذكار المساء", "ابدأ أذكار المساء من هدوء.", c.athkarEvening, "#adhkar");
+  }
+  if (c.wird) daily(ID_EXTRA + 2, "ورد اليوم", "افتح هدوء واقرأ وردك.", c.wirdTime, "#home");
+
+  if (items.length) {
+    try {
+      await L.schedule({ notifications: items });
+    } catch (e) {
+      save(SCHED_KEY, { at: Date.now(), count: 0, until: null, error: String(e && e.message ? e.message : e) });
+      renderCard();
+      return { count: 0, error: e };
+    }
+  }
+  const pend = await pendingMine();
+  const real = pend ? pend.count : items.length;
+  save(SCHED_KEY, { at: Date.now(), count: real, requested: items.length, until, next: pend ? pend.next : null, channel: channelOk });
+  await refreshSettings();
+  renderCard();
+  return { count: items.length, until };
+}
+
+/* ---------- الأذونات ---------- */
+let exactOk = true;
+let batteryOk = true;
+let notifPerm = "prompt";
+let channelOk = true;
+
+async function refreshSettings() {
+  const L = LN(), H = HN();
+  try {
+    const st = await L.checkPermissions();
+    notifPerm = st ? st.display : "prompt";
+  } catch { /* تجاهل */ }
+  try {
+    const st = await L.checkExactNotificationSetting();
+    exactOk = !st || st.exact_alarm === "granted";
+  } catch { exactOk = true; }
+  try {
+    const r = await H.isIgnoringBatteryOptimizations();
+    batteryOk = !!(r && r.ignoring);
+  } catch { batteryOk = true; }
+}
+
+async function ensureChannel() {
+  const L = LN();
+  if (!L) return false;
+  try {
+    await L.createChannel({
+      id: CHANNEL,
+      name: "الأذان",
+      description: "تنبيه وقت كل صلاة بصوت الأذان",
+      importance: 5,
+      visibility: 1,
+      sound: "adhan.mp3",
+      vibration: true,
+      lights: true,
+      lightColor: "#d9a93a"
+    });
+  } catch { /* القناة موجودة بالفعل */ }
+  try {
+    if (L.deleteChannel) await L.deleteChannel({ id: CHANNEL_OLD }).catch(() => {});
+  } catch { /* تجاهل */ }
+  try {
+    if (L.listChannels) {
+      const res = await L.listChannels();
+      channelOk = !!(res && res.channels && res.channels.some((c) => c.id === CHANNEL));
+    } else channelOk = true;
+  } catch { channelOk = true; }
+  return channelOk;
+}
+
+// عدد التنبيهات المجدولة فعلًا على الجهاز (مش بس اللي طلبناها)
+async function pendingMine() {
+  const L = LN();
+  if (!L || !L.getPending) return null;
+  try {
+    const p = await L.getPending();
+    const mine = (p && p.notifications ? p.notifications : []).filter((n) => n.id >= ID_BASE && n.id < ID_BASE + 100000);
+    let next = null;
+    for (const n of mine) {
+      const at = n.schedule && n.schedule.at ? new Date(n.schedule.at).getTime() : null;
+      if (at && (!next || at < next)) next = at;
+    }
+    return { count: mine.length, next };
+  } catch { return null; }
+}
+
+async function enableAll() {
+  const L = LN();
+  saveCfg({ enabled: true });   // بنفعّل مهما كانت نتيجة الإذن، عشان الإذن لو اتسمح من الإعدادات يشتغل لوحده
+  await ensureChannel();
+  try {
+    const st = await L.requestPermissions();
+    notifPerm = st ? st.display : "prompt";
+  } catch { /* تجاهل */ }
+  await refreshSettings();
+  // بنجدول طول ما الإذن مش مقفول صراحةً: بعض أجهزة سامسونج بترجّع حالة إذن مش واضحة
+  // رغم إن التنبيهات بتوصل فعلًا، وكان ده سبب إن مفيش ولا تنبيه اتجدول.
+  if (notifPerm === "denied") {
+    toast("الإشعارات اتفعّلت، بس الإذن مقفول من إعدادات النظام. افتح إعدادات التطبيق وفعّل الإشعارات");
+    renderCard();
+    return;
+  }
+  const res = await scheduleAll();
+  if (res && res.count) {
+    toast(`تم تشغيل الأذان: ${toArabicDigits(res.count)} تنبيه${res.until ? ` حتى ${fmtDate(res.until)}` : ""}`);
+  } else if (res && res.error) {
+    toast("الإشعارات اتفعّلت بس الجدولة فشلت. جرّب «إعادة الجدولة».");
+  } else {
+    toast("الإشعارات اتفعّلت، بس محتاج تفتح صفحة المواقيت مرة واحدة عشان يتجدول الأذان");
+  }
+}
+
+async function disableAll() {
+  saveCfg({ enabled: false });
+  await cancelMine();
+  save(SCHED_KEY, { at: Date.now(), count: 0, until: null });
+  renderCard();
+  toast("تم إيقاف إشعارات الأذان");
+}
+
+async function testSoon() {
+  const L = LN();
+  try {
+    await L.requestPermissions();
+    await L.createChannel({
+      id: "adhan-test", name: "تجربة الأذان", description: "إشعار تجريبي",
+      importance: 5, visibility: 1, sound: "adhan.mp3", vibration: true
+    }).catch(() => {});
+    await L.schedule({
+      notifications: [{
+        id: 719999,
+        title: "تجربة: حان الآن وقت الصلاة",
+        body: "كده هيوصلك تنبيه الأذان والتطبيق مقفول بإذن الله.",
+        schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true },
+        channelId: "adhan-test",
+        sound: "adhan.mp3",
+        smallIcon: "ic_stat_hudoo",
+        extra: { route: "#prayer" }
+      }]
+    });
+    toast("هيوصل تنبيه بعد ٥ ثواني — اقفل التطبيق وشوفه");
+  } catch {
+    toast("تعذّر إرسال الإشعار التجريبي");
+  }
+}
+
+/* ---------- الموقع: إذن النظام ثم قراءة الإحداثيات ---------- */
+const GE = () => (Cap.Plugins ? Cap.Plugins.Geolocation : null);
+
+async function devicePosition() {
+  const G = GE();
+  if (!G) {
+    if (!navigator.geolocation) throw { code: -1 };
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 12000, maximumAge: 600000 });
+    });
+  }
+  const st = await G.checkPermissions();
+  if (st.location !== "granted" && st.coarseLocation !== "granted") {
+    const req = await G.requestPermissions({ permissions: ["location"] });
+    if (req.location !== "granted" && req.coarseLocation !== "granted") throw { code: 1 };
+  }
+  try {
+    return await G.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 });
+  } catch (e) {
+    const m = String((e && (e.message || e)) || "");
+    if (/location services|disabled|turned off|not enabled/i.test(m)) throw { code: 2 };
+    throw { code: 3 };
+  }
+}
+
+/* ---------- واجهة داخل التطبيق ---------- */
+const cardId = "nativeAdhanCard";
+
+function fmtWhen(ts) {
+  if (!ts) return "—";
+  try {
+    const p = partsIn(tzOf(), ts);
+    const hh = `${String(p.h).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}`;
+    return `${toArabicDigits(p.d)}/${toArabicDigits(p.m)} — ${fmt12(hh)}`;
+  } catch { return "—"; }
+}
+
+function fmtDate(ts) {
+  try {
+    return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long" }).format(new Date(ts));
+  } catch { return ""; }
+}
+
+function renderCard() {
+  const box = document.getElementById("adhanBox");
+  if (!box) return;
+  const c = cfg();
+  const sch = load(SCHED_KEY, null);
+  let card = document.getElementById(cardId);
+  if (!card) {
+    card = document.createElement("div");
+    card.id = cardId;
+    card.className = "panel adhan-box";
+    card.style.marginTop = "14px";
+    box.parentNode.insertBefore(card, box.nextSibling);
+  }
+  const rows = [];
+  rows.push(`<h2 class="section-title inline">الأذان في تطبيق أندرويد</h2>`);
+  if (c.enabled && sch && sch.count) {
+    rows.push(`<p class="hint">مجدول على جهازك: ${toArabicDigits(sch.count)} تنبيه. أقرب تنبيه: ${fmtWhen(sch.next || sch.until)}${sch.until ? ` — وآخر تنبيه ${fmtDate(sch.until)}` : ""}. يشتغل والتطبيق مقفول وبدون إنترنت.</p>`);
+  } else if (c.enabled) {
+    rows.push(`<p class="hint">الإشعارات مفعّلة بس مفيش ولا تنبيه مجدول على الجهاز. اضغط «إعادة الجدولة»، ولو فضلت صفر اضغط «فحص الإشعارات» وابعتلي اللي مكتوب.</p>`);
+  } else {
+    rows.push(`<p class="hint">شغّل الإشعارات مرة واحدة، والتطبيق هيجدول الأذان على الجهاز بنفسه.</p>`);
+  }
+  if (!c.enabled) rows.push(`<button class="btn" type="button" id="natEnable">تشغيل إشعارات الأذان</button>`);
+  else rows.push(`<button class="btn-outline" type="button" id="natReschedule">إعادة الجدولة</button>`);
+
+  if (!exactOk) {
+    rows.push(`<p class="hint">أندرويد بيسمح بتنبيه في الوقت بالظبط لو سمحت للتطبيق بـ«السماح بالأذان في وقته». من غير السماح ممكن يتأخر التنبيه.</p>`);
+    rows.push(`<button class="btn-outline" type="button" id="natExact">السماح بالأذان في وقته</button>`);
+  }
+  if (!batteryOk) {
+    rows.push(`<p class="hint">بعض الموبايلات بتوقف التطبيق لتوفير الطاقة. استثنِ هدوء من توفير الطاقة عشان الأذان يوصل في وقته.</p>`);
+    rows.push(`<button class="btn-outline" type="button" id="natBattery">إعفاء هدوء من توفير الطاقة</button>`);
+  }
+  if (notifPerm === "denied") {
+    rows.push(`<p class="hint">الإشعارات مقفولة من إعدادات النظام. افتح إعدادات التطبيق وفعّل الإشعارات.</p>`);
+    rows.push(`<button class="btn-outline" type="button" id="natSettings">فتح إعدادات التطبيق</button>`);
+  }
+  rows.push(`<div class="adhan-actions"><button class="btn-outline" type="button" id="natTest">تجربة الإشعار</button>${c.enabled ? `<button class="btn-outline" type="button" id="natOff">إيقاف</button>` : ""}</div>`);
+  card.innerHTML = rows.join("");
+
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+  on("natEnable", enableAll);
+  on("natReschedule", async () => { await scheduleAll(); toast("تمت إعادة الجدولة"); });
+  on("natExact", async () => {
+    try { await LN().changeExactNotificationSetting(); } catch { toast("افتح إعدادات النظام وسمح بالأذان في وقته"); }
+    setTimeout(refreshAndRender, 800);
+  });
+  on("natBattery", async () => {
+    try { await HN().openBatterySettings(); } catch { toast("افتح إعدادات البطارية واختار «غير مقيد»"); }
+    setTimeout(refreshAndRender, 800);
+  });
+  on("natSettings", async () => { try { await HN().openAppSettings(); } catch { /* تجاهل */ } });
+  on("natTest", testSoon);
+  on("natOff", disableAll);
+}
+
+
+async function refreshAndRender() {
+  await refreshSettings();
+  renderCard();
+}
+
+/* ---------- جسر للواجهة: كارت الأذان بيستخدمه بدل Web Notifications ---------- */
+function nativeState() {
+  const c = cfg();
+  const sch = load(SCHED_KEY, null);
+  return {
+    granted: notifPerm === "granted",
+    denied: notifPerm === "denied",
+    enabled: !!c.enabled,
+    count: (sch && sch.count) || 0,
+    until: (sch && sch.until) || null,
+    exactOk,
+    batteryOk,
+    channelOk
+  };
+}
+
+function installBridge() {
+  window.__HUDOO_ADHAN = {
+    async state() { await refreshSettings(); renderCard(); return nativeState(); },
+    async enable() { await enableAll(); await refreshSettings(); renderCard(); return nativeState(); },
+    async disable() { await disableAll(); await refreshSettings(); return nativeState(); },
+    async reschedule() { await scheduleAll(); await refreshSettings(); return nativeState(); },
+    async test() { await testSoon(); },
+    async openSettings() { try { await HN().openAppSettings(); } catch { /* تجاهل */ } },
+    async openExact() { try { await LN().changeExactNotificationSetting(); } catch { /* تجاهل */ } },
+    async openBattery() { try { await HN().openBatterySettings(); } catch { /* تجاهل */ } }
+  };
+}
+
+/* ---------- البوصلة ومشاركة الصورة: جسور للواجهة ---------- */
+function installExtraBridges() {
+  window.__HUDOO_COMPASS = {
+    async start(onHeading) {
+      const H = HN();
+      if (!H || !H.addListener) throw new Error("no_sensor");
+      const c = getCoords();
+      await H.startHeading({ lat: c ? c.lat : 0, lon: c ? c.lon : 0 });
+      return await H.addListener("heading", (d) => {
+        try { onHeading(d.heading, d.accuracy); } catch { /* تجاهل */ }
+      });
+    },
+    async stop(handle) {
+      try { if (handle && handle.remove) await handle.remove(); } catch { /* تجاهل */ }
+      try { await HN().stopHeading(); } catch { /* تجاهل */ }
+    }
+  };
+
+  window.__HUDOO_SHARE_IMAGE = async (dataUrl, filename) => {
+    const H = HN();
+    if (!H || !H.shareImage) throw new Error("no_share");
+    const b64 = String(dataUrl || "").split(",")[1] || "";
+    await H.shareImage({ base64: b64, filename: filename || "hudoo.png" });
+  };
+}
+
+/* ---------- التشغيل ---------- */
+function boot() {
+  window.__HUDOO_NATIVE_SCHEDULER = true; // نمنع إشعارات الصفحة عشان مايبقاش فيه تنبيه مكرر
+  window.__HUDOO_GEOLOCATION = devicePosition; // زر «استخدم موقعي الحالي» يستخدم إذن النظام
+  document.addEventListener("DOMContentLoaded", async () => {
+    const L = LN();
+    await ensureChannel();
+    if (L) {
+      try {
+        await L.addListener("localNotificationActionPerformed", (ev) => {
+          const route = ev && ev.notification && ev.notification.extra && ev.notification.extra.route;
+          if (route) location.hash = route;
+        });
+      } catch { /* تجاهل */ }
+    }
+    await refreshAndRender();
+    // لو الإذن كان مرفوض واتسمح بعدين من إعدادات النظام، بنجدول من غير ما يعمل حاجة
+    const sch0 = load(SCHED_KEY, null);
+    if (cfg().enabled && notifPerm === "granted" && (!sch0 || !sch0.count)) await scheduleAll();
+    else await scheduleAll();
+
+    // إعادة الجدولة لما المواقيت تتحمّل، ولما المدينة أو طريقة الحساب تتغيّر
+    window.addEventListener("rawda:prayerloaded", () => { scheduleAll(); });
+    ["citySelect", "methodSelect"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => setTimeout(scheduleAll, 1500));
+    });
+    document.addEventListener("visibilitychange", async () => {
+      if (document.hidden) return;
+      await refreshSettings();
+      renderCard();
+      if (!cfg().enabled) return;
+      const pend = await pendingMine();
+      const sch = load(SCHED_KEY, null);
+      // لو مفيش تنبيهات مجدولة فعلًا (أو الإذن اتسمح بعدين) بنعيد الجدولة فورًا
+      if (notifPerm !== "denied" && ((pend && pend.count === 0) || !sch || Date.now() - (sch.at || 0) > 6 * 3600 * 1000)) {
+        await scheduleAll();
+      }
+    });
+  });
+}
+
+// للاستخدام في الاختبار من غير جهاز
+if (typeof window !== "undefined") {
+  window.__hudooNative = { scheduleAll, cfg, wallToTs, tzOf, enableAll, disableAll, renderCard, nativeState, devicePosition };
+}
