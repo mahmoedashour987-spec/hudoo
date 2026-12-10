@@ -6,6 +6,14 @@ runs in the browser and the data ships with the app.
 
 Version in this snapshot: **2.5.1** (matches the published Android build).
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="240" alt="Home">
+  <img src="docs/screenshots/quran-reader.png" width="240" alt="Quran reader">
+  <img src="docs/screenshots/prayer-times.png" width="240" alt="Prayer times">
+</p>
+
 ## Layout
 
 ```
